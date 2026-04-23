@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КАДР — Найди своего фотографа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --dark: #1A1714;
+    --brown: #6B4F3A;
+    --gold: #C9A96E;
+    --muted: #8C7B6E;
+    --light-brown: #E8DDD0;
+    --white: #FDFAF6;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    height: 100vh;
+    max-height: 800px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 70px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-left::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: 0;
+    width: 120px;
+    height: 100%;
+    background: var(--dark);
+    clip-path: polygon(0 0, 50% 0, 100% 100%, 0 100%);
+    z-index: 3;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 5vw, 4.8rem);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--white);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title em { font-style: italic; color: var(--gold); display: block; }
+
+  .hero-sub {
+    font-size: 0.85rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 340px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--gold);
+    color: var(--dark);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 18px 36px;
+    transition: all 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+    align-self: flex-start;
+  }
+
+  .hero-cta:hover { background: var(--white); transform: translateX(6px); }
+  .hero-cta::after { content: '→'; font-size: 1rem; transition: transform 0.3s; }
+  .hero-cta:hover::after { transform: translateX(4px); }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 36px;
+    left: 70px;
+    display: flex;
+    gap: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--gold);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .hero-right { position: relative; overflow: hidden; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    height: 100%;
+    gap: 3px;
+  }
+
+  .hero-img { overflow: hidden; position: relative; }
+  .hero-img:nth-child(1) { grid-row: 1 / 3; }
+  .hero-img:nth-child(3) { grid-row: 2 / 4; }
+
+  .hero-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s ease;
+    display: block;
+  }
+
+  .hero-img:hover img { transform: scale(1.05); }
+
+  /* ── SECTION DIVIDER ── */
+  .section-divider { text-align: center; padding: 80px 40px 60px; }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    color: var(--dark);
+    line-height: 1.2;
+  }
+
+  .section-title em { font-style: italic; color: var(--brown); }
+
+  .divider-line {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 32px auto 0;
+  }
+
+  /* ── PHOTOGRAPHERS GRID ── */
+  .photographers {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px 120px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  /* ── PHOTOGRAPHER CARD (vertical) ── */
+  .photographer-card {
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s;
+    border: 1px solid var(--light-brown);
+  }
+
+  .photographer-card.visible { opacity: 1; transform: translateY(0); }
+  .photographer-card:hover { box-shadow: 0 20px 60px rgba(26,23,20,0.12); }
+
+  .photographer-card:nth-child(3n+1) { transition-delay: 0.05s; }
+  .photographer-card:nth-child(3n+2) { transition-delay: 0.13s; }
+  .photographer-card:nth-child(3n)   { transition-delay: 0.21s; }
+
+  /* ── PHOTO ── */
+  .card-photo {
+    position: relative;
+    overflow: hidden;
+    height: 380px;
+    flex-shrink: 0;
+    background: var(--dark);
+  }
+
+  .card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+
+  .photographer-card:hover .card-photo img { transform: scale(1.06); }
+
+  .photo-number {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(255,255,255,0.18);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .photo-badge {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    background: rgba(26,23,20,0.75);
+    backdrop-filter: blur(8px);
+    color: var(--gold);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+  }
+
+  /* ── INFO ── */
+  .card-info {
+    padding: 32px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .card-city {
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 300;
+    color: var(--dark);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .card-specialty {
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--brown);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+
+  .tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border: 1px solid var(--light-brown);
+    color: var(--brown);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 20px;
+    border-top: 1px solid var(--light-brown);
+    margin-bottom: 20px;
+  }
+
+  .price-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .price-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--dark);
+  }
+
+  .card-rating {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .stars { color: var(--gold); font-size: 0.7rem; letter-spacing: 2px; }
+  .rating-num { font-size: 0.68rem; color: var(--muted); }
+
+  /* ── BUTTON ── */
+  .choose-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: var(--dark);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 16px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choose-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .choose-btn:hover::before { transform: translateX(0); }
+  .choose-btn:hover { color: var(--dark); }
+  .choose-btn span { position: relative; z-index: 1; }
+  .choose-btn::after { content: '→'; position: relative; z-index: 1; transition: transform 0.3s; }
+  .choose-btn:hover::after { transform: translateX(4px); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,23,20,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--white);
+    max-width: 520px;
+    width: 90%;
+    padding: 60px;
+    position: relative;
+    animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.9) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 24px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--dark); }
+  .modal-label { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; margin-bottom: 32px; }
+  .modal-form { display: flex; flex-direction: column; gap: 16px; }
+
+  .modal-input {
+    padding: 14px 18px;
+    border: 1px solid var(--light-brown);
+    background: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .modal-input:focus { border-color: var(--gold); }
+  .modal-input::placeholder { color: var(--muted); font-size: 0.8rem; }
+
+  .modal-submit {
+    background: var(--dark);
+    color: var(--white);
+    border: none;
+    padding: 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-top: 8px;
+  }
+
+  .modal-submit:hover { background: var(--gold); color: var(--dark); }
+  .modal-note { font-size: 0.7rem; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--dark); padding: 80px 40px 60px; }
+
+  .footer-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid #2A2520;
+    margin-bottom: 48px;
+  }
+
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: var(--gold); margin-bottom: 20px; }
+  .footer-tagline { font-size: 0.8rem; color: var(--muted); line-height: 1.8; max-width: 260px; }
+  .footer-heading { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 24px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-legal { max-width: 1400px; margin: 0 auto; }
+  .legal-title { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--gold); margin-bottom: 16px; margin-top: 40px; }
+  .legal-title:first-child { margin-top: 0; }
+  .legal-text { font-size: 0.72rem; color: #5A4E47; line-height: 1.9; max-width: 900px; margin-bottom: 8px; }
+
+  .footer-bottom {
+    max-width: 1400px;
+    margin: 48px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid #2A2520;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-copy { font-size: 0.72rem; color: #3A3028; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .photographers { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { min-height: 100vh; }
+    .hero-left::after { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid > div:first-child { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 600px) {
+    .photographers { grid-template-columns: 1fr; padding: 0 20px 80px; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .modal { padding: 36px 28px; }
+    .hero-stats { gap: 28px; left: 36px; }
+    .hero-left { padding: 60px 32px; }
+    .card-photo { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="logo">Кадр</div>
+    <h1 class="hero-title">
+      Найди
+      <em>своего</em>
+      фотографа
+    </h1>
+    <p class="hero-sub">Платформа, где каждый момент находит своего мастера. Портреты, свадьбы, репортажи, коммерческие съёмки — выбирай среди лучших.</p>
+    <a href="#photographers" class="hero-cta"><span>Смотреть фотографов</span></a>
+    <div class="hero-stats">
+      <div><span class="stat-num">9</span><span class="stat-label">Мастеров</span></div>
+      <div><span class="stat-num">4.8</span><span class="stat-label">Средний рейтинг</span></div>
+      <div><span class="stat-num">1200+</span><span class="stat-label">Съёмок</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-grid">
+      <div class="hero-img"><img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=500&h=700&fit=crop&crop=faces,top" alt="" loading="lazy"></div>
+      <div class="hero-img"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=500&h=400&fit=crop&crop=faces" alt="" loading="lazy"></div>
+      <div class="hero-img"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=400&fit=crop&crop=faces,top" alt="" loading="lazy"></div>
+      <div class="hero-img"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&h=700&fit=crop&crop=faces,top" alt="" loading="lazy"></div>
+      <div class="hero-img"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&h=400&fit=crop&crop=faces,top" alt="" loading="lazy"></div>
+      <div class="hero-img"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&h=400&fit=crop&crop=faces,top" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION TITLE -->
+<div class="section-divider" id="photographers">
+  <span class="section-label">Наши мастера</span>
+  <h2 class="section-title">Фотографы, которым <em>доверяют</em></h2>
+  <div class="divider-line"></div>
+</div>
+
+<!-- PHOTOGRAPHERS GRID -->
+<div class="photographers">
+
+  <!-- 1 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=700&fit=crop&crop=faces,top" alt="Анна Соколова" loading="lazy">
+      <div class="photo-number">01</div>
+      <div class="photo-badge">Портретная съёмка</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Москва</span>
+      <h3 class="card-name">Анна Соколова</h3>
+      <p class="card-specialty">Портрет · Будуар · Семья</p>
+      <p class="card-desc">Создаю образы, в которых люди узнают лучшую версию себя. Студийная и естественная портретная съёмка с мягким плёночным светом. Помогаю расслабиться даже самым застенчивым клиентам.</p>
+      <div class="card-tags">
+        <span class="tag">Портрет</span><span class="tag">Будуар</span><span class="tag">Семья</span><span class="tag">Дети</span><span class="tag">Студия</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">8 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">5.0 · 142 отзыва</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Анна Соколова')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=700&fit=crop&crop=faces,top" alt="Дмитрий Волков" loading="lazy">
+      <div class="photo-number">02</div>
+      <div class="photo-badge">Свадебная съёмка</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Санкт-Петербург</span>
+      <h3 class="card-name">Дмитрий Волков</h3>
+      <p class="card-specialty">Свадьба · Love Story · Репортаж</p>
+      <p class="card-desc">12 лет в свадебной фотографии. Снимаю живые эмоции, а не постановочные кадры. Умею быть невидимым в толпе гостей и замечать те моменты, которые невозможно повторить.</p>
+      <div class="card-tags">
+        <span class="tag">Свадьба</span><span class="tag">Love Story</span><span class="tag">Венчание</span><span class="tag">Выездная</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">35 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9 · 218 отзывов</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Дмитрий Волков')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=600&h=700&fit=crop&crop=faces,top" alt="Марк Черный" loading="lazy">
+      <div class="photo-number">03</div>
+      <div class="photo-badge">Стрит · Репортаж</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Екатеринбург</span>
+      <h3 class="card-name">Марк Черный</h3>
+      <p class="card-specialty">Стрит · Документальное · Ч/Б</p>
+      <p class="card-desc">Уличная фотография — это охота. Снимаю Россию такой, какая она есть: без прикрас и с особой теплотой. Чёрно-белый репортаж, городские истории, жанровые сцены. Участник международных выставок.</p>
+      <div class="card-tags">
+        <span class="tag">Репортаж</span><span class="tag">Стрит</span><span class="tag">Документальное</span><span class="tag">Ч/Б</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">12 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.8 · 87 отзывов</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Марк Черный')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=600&h=700&fit=crop&crop=faces,top" alt="Елена Рустамова" loading="lazy">
+      <div class="photo-number">04</div>
+      <div class="photo-badge">Коммерческая съёмка</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Казань</span>
+      <h3 class="card-name">Елена Рустамова</h3>
+      <p class="card-specialty">Коммерческая · Продукт · Каталог</p>
+      <p class="card-desc">Снимаю для брендов, которые хотят выделяться. Предметная съёмка, каталоги, лукбуки, контент для маркетплейсов. Собственная студия с профессиональным оборудованием. 300+ успешных проектов.</p>
+      <div class="card-tags">
+        <span class="tag">Продукт</span><span class="tag">Предметная</span><span class="tag">Каталог</span><span class="tag">Бренды</span><span class="tag">Еда</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">15 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9 · 176 отзывов</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Елена Рустамова')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600&h=700&fit=crop&crop=faces,top" alt="Игорь Таёжный" loading="lazy">
+      <div class="photo-number">05</div>
+      <div class="photo-badge">Природа · Пейзаж</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Новосибирск</span>
+      <h3 class="card-name">Игорь Таёжный</h3>
+      <p class="card-specialty">Пейзаж · Природа · Астрофото</p>
+      <p class="card-desc">Семь лет снимаю Сибирь, Алтай и Байкал. Уникальные пейзажи, рассветы, дикая природа. Организую фотоэкспедиции для клиентов, которые хотят получить кадры мечты в труднодоступных местах.</p>
+      <div class="card-tags">
+        <span class="tag">Пейзаж</span><span class="tag">Природа</span><span class="tag">Астрофото</span><span class="tag">Экспедиции</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">20 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.8 · 64 отзыва</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Игорь Таёжный')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=700&fit=crop&crop=faces,top" alt="Диана Орлова" loading="lazy">
+      <div class="photo-number">06</div>
+      <div class="photo-badge">Fashion · Beauty</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Москва</span>
+      <h3 class="card-name">Диана Орлова</h3>
+      <p class="card-specialty">Fashion · Бьюти · Глянец</p>
+      <p class="card-desc">Работала с Vogue Russia, Harper's Bazaar и ведущими российскими брендами. Создаю образы, которые попадают в обложки. Полный продакшн под ключ: стилист, визажист, декоратор. Портфолио в 40+ изданиях.</p>
+      <div class="card-tags">
+        <span class="tag">Fashion</span><span class="tag">Бьюти</span><span class="tag">Глянец</span><span class="tag">Лукбук</span><span class="tag">Реклама</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">45 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.9 · 203 отзыва</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Диана Орлова')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&h=700&fit=crop&crop=faces,top" alt="Ольга Семёнова" loading="lazy">
+      <div class="photo-number">07</div>
+      <div class="photo-badge">Новорождённые · Семья</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Краснодар</span>
+      <h3 class="card-name">Ольга Семёнова</h3>
+      <p class="card-specialty">Новорождённые · Матернити · Семья</p>
+      <p class="card-desc">Самые нежные первые дни жизни — моя специализация. Сертифицированный фотограф новорождённых. Работаю с малышами от 5 до 21 дня. Семейные и матернити сессии. Тёплые живые воспоминания для всей семьи.</p>
+      <div class="card-tags">
+        <span class="tag">Новорождённые</span><span class="tag">Семья</span><span class="tag">Матернити</span><span class="tag">Дети</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">10 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">5.0 · 311 отзывов</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Ольга Семёнова')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=700&fit=crop&crop=faces,top" alt="Артём Быстров" loading="lazy">
+      <div class="photo-number">08</div>
+      <div class="photo-badge">Спорт · Экшн</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Нижний Новгород</span>
+      <h3 class="card-name">Артём Быстров</h3>
+      <p class="card-specialty">Спорт · Экшн · Единоборства</p>
+      <p class="card-desc">Бывший профессиональный спортсмен, теперь — фотограф. Знаю спорт изнутри. Снимаю соревнования, тренировки, марафоны, боевые искусства. Профессиональное оборудование для высокой скорости.</p>
+      <div class="card-tags">
+        <span class="tag">Спорт</span><span class="tag">Единоборства</span><span class="tag">Марафон</span><span class="tag">Экшн</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">18 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★☆</span><span class="rating-num">4.7 · 93 отзыва</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Артём Быстров')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="photographer-card">
+    <div class="card-photo">
+      <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&h=700&fit=crop&crop=faces,top" alt="Сергей Медведев" loading="lazy">
+      <div class="photo-number">09</div>
+      <div class="photo-badge">Корпоративная съёмка</div>
+    </div>
+    <div class="card-info">
+      <span class="card-city">📍 Москва / Выезд по РФ</span>
+      <h3 class="card-name">Сергей Медведев</h3>
+      <p class="card-specialty">Хэдшот · Корпоратив · Команды</p>
+      <p class="card-desc">Деловые портреты, корпоративные мероприятия, команды компаний. Умею быстро и непринуждённо работать с большими группами. Понимаю корпоративный стиль и деловую эстетику. Выезд в офис по всей России.</p>
+      <div class="card-tags">
+        <span class="tag">Хэдшот</span><span class="tag">Корпоратив</span><span class="tag">Команда</span><span class="tag">Конференции</span><span class="tag">LinkedIn</span>
+      </div>
+      <div class="card-footer">
+        <div><span class="price-label">От</span><span class="price-value">25 000 ₽</span></div>
+        <div class="card-rating"><span class="stars">★★★★★</span><span class="rating-num">4.8 · 129 отзывов</span></div>
+      </div>
+      <button class="choose-btn" onclick="openModal('Сергей Медведев')"><span>Выбрать фотографа</span></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <p class="modal-label">Оставить заявку</p>
+    <h2 class="modal-title" id="modal-name"></h2>
+    <div class="modal-form">
+      <input class="modal-input" type="text" placeholder="Ваше имя" required>
+      <input class="modal-input" type="tel" placeholder="Телефон или Telegram">
+      <input class="modal-input" type="text" placeholder="Дата и тип съёмки">
+      <textarea class="modal-input" rows="3" placeholder="Расскажите о вашей идее..." style="resize:vertical;font-family:inherit;"></textarea>
+      <button class="modal-submit" onclick="handleSubmit()">Отправить заявку</button>
+    </div>
+    <p class="modal-note">Нажимая кнопку, вы соглашаетесь с Пользовательским соглашением и даёте согласие на обработку персональных данных.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Кадр</div>
+      <p class="footer-tagline">Платформа, объединяющая профессиональных фотографов и клиентов по всей России. Каждый момент — ваш.</p>
+    </div>
+    <div>
+      <p class="footer-heading">Фотографам</p>
+      <ul class="footer-links">
+        <li><a href="#">Разместить портфолио</a></li>
+        <li><a href="#">Условия работы</a></li>
+        <li><a href="#">Тарифы</a></li>
+        <li><a href="#">Поддержка</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-heading">Клиентам</p>
+      <ul class="footer-links">
+        <li><a href="#photographers">Выбрать фотографа</a></li>
+        <li><a href="#">Как это работает</a></li>
+        <li><a href="#">Отзывы</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-heading">Контакты</p>
+      <ul class="footer-links">
+        <li><a href="mailto:hello@kadr.ru">hello@kadr.ru</a></li>
+        <li><a href="#">Telegram</a></li>
+        <li><a href="#">ВКонтакте</a></li>
+        <li><a href="#">Instagram*</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-legal">
+    <h4 class="legal-title">Пользовательское соглашение</h4>
+    <p class="legal-text">Настоящее Пользовательское соглашение регулирует отношения между платформой «Кадр» и пользователями сервиса. Используя Платформу, вы подтверждаете своё согласие с условиями настоящего Соглашения.</p>
+    <p class="legal-text">Платформа предоставляет информационные услуги по поиску фотографов и не является стороной договора между клиентом и фотографом. Все договорённости об оплате, сроках и результатах заключаются непосредственно между клиентом и фотографом.</p>
+    <p class="legal-text">Платформа не несёт ответственности за качество услуг, предоставляемых фотографами. Рейтинги и отзывы формируются на основе обратной связи от реальных клиентов.</p>
+
+    <h4 class="legal-title">Публичная оферта</h4>
+    <p class="legal-text">Настоящая Оферта является официальным предложением Платформы «Кадр» и содержит все существенные условия договора об оказании информационных услуг. Акцептом оферты является регистрация на Платформе или направление заявки фотографу.</p>
+    <p class="legal-text">Платформа оставляет за собой право изменять условия оферты в одностороннем порядке с уведомлением пользователей не менее чем за 3 (три) дня до вступления изменений в силу.</p>
+
+    <h4 class="legal-title">Обработка персональных данных</h4>
+    <p class="legal-text">Оставляя заявку, вы соглашаетесь на обработку персональных данных (имя, телефон, email) в целях организации съёмки и улучшения сервиса. Данные не передаются третьим лицам без вашего согласия, за исключением выбранного вами фотографа.</p>
+    <p class="legal-text" style="margin-top:20px;">* Instagram — социальная сеть компании Meta, признанной нежелательной организацией на территории РФ.</p>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Кадр. Все права защищены.</p>
+    <p class="footer-copy">ИП Иванов И.И. · ИНН 123456789012 · ОГРНИП 123456789012345</p>
+  </div>
+</footer>
+
+<script>
+  const cards = document.querySelectorAll('.photographer-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  cards.forEach(card => observer.observe(card));
+
+  function openModal(name) {
+    document.getElementById('modal-name').textContent = name;
+    document.getElementById('modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  function handleSubmit() {
+    closeModal();
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position:fixed; bottom:32px; left:50%; transform:translateX(-50%);
+      background:#1A1714; color:#C9A96E; padding:18px 36px;
+      font-family:Montserrat,sans-serif; font-size:0.8rem; letter-spacing:0.15em;
+      z-index:9999; white-space:nowrap; box-shadow:0 8px 32px rgba(0,0,0,0.3);
+    `;
+    toast.textContent = '✓ Заявка отправлена — фотограф свяжется с вами';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+</script>
+</body>
+</html>
